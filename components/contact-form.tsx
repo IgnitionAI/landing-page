@@ -1,171 +1,203 @@
 "use client";
 
-import React from "react";
+import { useState, type FormEvent } from "react";
 import { Send } from "lucide-react";
 import { useI18n } from "@/lib/i18n/use-i18n";
 
+/**
+ * Contact form — POSTs to `/api/contact` which persists the submission as
+ * a Lead in Azure Table Storage (source: "contact-form") and triggers an
+ * optional Telegram notification.
+ */
 export default function ContactForm() {
-	const { t } = useI18n();
-	const [isSubmitting, setIsSubmitting] = React.useState(false);
-	const [firstName, setFirstName] = React.useState("");
-	const [lastName, setLastName] = React.useState("");
-	const [email, setEmail] = React.useState("");
-	const [phone, setPhone] = React.useState("");
-	const [company, setCompany] = React.useState("");
-	const [message, setMessage] = React.useState("");
-	const [isSuccess, setIsSuccess] = React.useState(false);
+	const { t, locale } = useI18n();
+	const [isSubmitting, setSubmitting] = useState(false);
+	const [isSuccess, setSuccess] = useState(false);
+	const [errorMsg, setErrorMsg] = useState<string | null>(null);
+	const [form, setForm] = useState({
+		firstName: "",
+		lastName: "",
+		email: "",
+		phone: "",
+		company: "",
+		message: "",
+	});
 
-	const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+	const update =
+		(key: keyof typeof form) =>
+		(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+			setForm((prev) => ({ ...prev, [key]: e.target.value }));
+		};
+
+	const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
-		setIsSubmitting(true);
-
-		// Simuler l'envoi (à remplacer par votre logique d'envoi)
-		setTimeout(() => {
-			console.log("Form submitted:", {
-				firstName,
-				lastName,
-				email,
-				phone,
-				company,
-				message,
+		setSubmitting(true);
+		setErrorMsg(null);
+		try {
+			const res = await fetch("/api/contact", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ ...form, locale }),
 			});
-
-			setFirstName("");
-			setLastName("");
-			setEmail("");
-			setPhone("");
-			setCompany("");
-			setMessage("");
-			setIsSuccess(true);
-			setIsSubmitting(false);
-
-			setTimeout(() => setIsSuccess(false), 5000);
-		}, 1000);
+			if (!res.ok) {
+				const data = await res.json().catch(() => ({}));
+				const fallback =
+					locale === "fr"
+						? "Erreur serveur. Réessayez ou contactez-nous par email."
+						: "Server error. Please retry or email us directly.";
+				throw new Error(data.error ?? fallback);
+			}
+			setForm({
+				firstName: "",
+				lastName: "",
+				email: "",
+				phone: "",
+				company: "",
+				message: "",
+			});
+			setSuccess(true);
+			setTimeout(() => setSuccess(false), 5000);
+		} catch (err) {
+			console.error("[contact-form] submit failed:", err);
+			setErrorMsg(
+				err instanceof Error
+					? err.message
+					: locale === "fr"
+						? "Erreur inconnue."
+						: "Unknown error.",
+			);
+		} finally {
+			setSubmitting(false);
+		}
 	};
 
+	const inputCls =
+		"w-full rounded-lg border border-surface-3 bg-surface-1 px-3 py-2 text-sm text-text-primary placeholder:text-text-subtle focus:border-ignite-blue-500/50 focus:outline-none focus:ring-2 focus:ring-ignite-blue-500/20";
+	const labelCls = "mb-1 block text-xs font-medium text-text-muted";
+
 	return (
-		<form onSubmit={handleSubmit} className="max-w-lg mx-auto mt-8 space-y-4">
-			<div className="grid grid-cols-2 gap-4">
+		<form onSubmit={handleSubmit} className="space-y-4">
+			<div className="grid gap-4 sm:grid-cols-2">
 				<div>
-					<label
-						htmlFor="firstName"
-						className="block text-sm font-medium text-gray-700 dark:text-blue-100 mb-1">
+					<label htmlFor="firstName" className={labelCls}>
 						{t.contact.firstName}
 					</label>
 					<input
-						type="text"
 						id="firstName"
 						name="firstName"
+						type="text"
 						required
-						value={firstName}
-						onChange={(e) => setFirstName(e.target.value)}
-						className="w-full px-4 py-2 rounded-lg bg-white/10 border border-blue-300/20 text-white placeholder-blue-200/60 focus:outline-none focus:ring-2 focus:ring-blue-300"
+						value={form.firstName}
+						onChange={update("firstName")}
 						placeholder={t.contact.firstNamePlaceholder}
+						className={inputCls}
 					/>
 				</div>
 				<div>
-					<label
-						htmlFor="lastName"
-						className="block text-sm font-medium text-gray-700 dark:text-blue-100 mb-1">
+					<label htmlFor="lastName" className={labelCls}>
 						{t.contact.lastName}
 					</label>
 					<input
-						type="text"
 						id="lastName"
 						name="lastName"
+						type="text"
 						required
-						value={lastName}
-						onChange={(e) => setLastName(e.target.value)}
-						className="w-full px-4 py-2 rounded-lg bg-white/10 border border-blue-300/20 text-white placeholder-blue-200/60 focus:outline-none focus:ring-2 focus:ring-blue-300"
+						value={form.lastName}
+						onChange={update("lastName")}
 						placeholder={t.contact.lastNamePlaceholder}
+						className={inputCls}
 					/>
 				</div>
 			</div>
-			<div className="grid grid-cols-2 gap-4">
+
+			<div className="grid gap-4 sm:grid-cols-2">
 				<div>
-					<label
-						htmlFor="email"
-						className="block text-sm font-medium text-gray-700 dark:text-blue-100 mb-1">
+					<label htmlFor="email" className={labelCls}>
 						{t.contact.email}
 					</label>
 					<input
-						type="email"
 						id="email"
 						name="email"
+						type="email"
 						required
-						value={email}
-						onChange={(e) => setEmail(e.target.value)}
-						className="w-full px-4 py-2 rounded-lg bg-white/10 border border-blue-300/20 text-white placeholder-blue-200/60 focus:outline-none focus:ring-2 focus:ring-blue-300"
+						value={form.email}
+						onChange={update("email")}
 						placeholder={t.contact.emailPlaceholder}
+						className={inputCls}
 					/>
 				</div>
 				<div>
-					<label
-						htmlFor="phone"
-						className="block text-sm font-medium text-gray-700 dark:text-blue-100 mb-1">
+					<label htmlFor="phone" className={labelCls}>
 						{t.contact.phone}
 					</label>
 					<input
-						type="tel"
 						id="phone"
 						name="phone"
-						value={phone}
-						onChange={(e) => setPhone(e.target.value)}
-						className="w-full px-4 py-2 rounded-lg bg-white/10 border border-blue-300/20 text-white placeholder-blue-200/60 focus:outline-none focus:ring-2 focus:ring-blue-300"
+						type="tel"
+						value={form.phone}
+						onChange={update("phone")}
 						placeholder={t.contact.phonePlaceholder}
+						className={inputCls}
 					/>
 				</div>
 			</div>
+
 			<div>
-				<label
-					htmlFor="company"
-					className="block text-sm font-medium text-gray-700 dark:text-blue-100 mb-1">
+				<label htmlFor="company" className={labelCls}>
 					{t.contact.company}
 				</label>
 				<input
-					type="text"
 					id="company"
 					name="company"
+					type="text"
 					required
-					value={company}
-					onChange={(e) => setCompany(e.target.value)}
-					className="w-full px-4 py-2 rounded-lg bg-white/10 border border-blue-300/20 text-white placeholder-blue-200/60 focus:outline-none focus:ring-2 focus:ring-blue-300"
+					value={form.company}
+					onChange={update("company")}
 					placeholder={t.contact.companyPlaceholder}
+					className={inputCls}
 				/>
 			</div>
+
 			<div>
-				<label
-					htmlFor="message"
-					className="block text-sm font-medium text-gray-700 dark:text-blue-100 mb-1">
+				<label htmlFor="message" className={labelCls}>
 					{t.contact.message}
 				</label>
 				<textarea
 					id="message"
 					name="message"
 					required
-					value={message}
-					onChange={(e) => setMessage(e.target.value)}
-					rows={4}
-					className="w-full px-4 py-2 rounded-lg bg-white/10 border border-blue-300/20 text-white placeholder-blue-200/60 focus:outline-none focus:ring-2 focus:ring-blue-300 resize-none"
+					rows={5}
+					value={form.message}
+					onChange={update("message")}
 					placeholder={t.contact.messagePlaceholder}
+					className={`${inputCls} resize-none`}
 				/>
 			</div>
+
 			<button
 				type="submit"
 				disabled={isSubmitting}
-				className="w-full bg-white text-blue-600 py-3 px-6 rounded-lg font-medium hover:bg-blue-50 transition-colors flex items-center justify-center space-x-2 disabled:opacity-70">
+				className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-t from-ignite-blue-600 to-ignite-blue-500 px-5 py-3 text-sm font-medium text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)] transition hover:from-ignite-blue-700 hover:to-ignite-blue-600 disabled:opacity-60"
+			>
 				{isSubmitting ? (
-					<div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+					<span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
 				) : (
 					<>
-						<Send className="h-5 w-5" />
-						<span>{t.contact.submit}</span>
+						<Send size={14} />
+						{t.contact.submit}
 					</>
 				)}
 			</button>
+
 			{isSuccess && (
-				<p className="text-sm text-center text-green-400 mt-4 font-medium">
-					✅ {t.contact.success}
+				<p className="rounded-lg border border-ignite-blue-500/20 bg-ignite-blue-500/10 p-3 text-center text-sm text-ignite-blue-200">
+					{t.contact.success}
+				</p>
+			)}
+
+			{errorMsg && (
+				<p className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-center text-sm text-red-300">
+					{errorMsg}
 				</p>
 			)}
 		</form>

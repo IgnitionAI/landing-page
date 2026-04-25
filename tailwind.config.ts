@@ -1,40 +1,23 @@
+/**
+ * Tailwind v4 uses CSS-first configuration.
+ * All design tokens (colors, typography, animations) are declared in
+ * `app/globals.css` inside the `@theme {}` block.
+ *
+ * This file is intentionally minimal and kept only for tooling that
+ * expects a config path (some editors/plugins). Tailwind v4 will read
+ * the @theme from CSS regardless.
+ *
+ * Source of truth: app/globals.css
+ * Design decisions: RESTRUCTURE-PLAN.md §9.2
+ */
 import type { Config } from "tailwindcss";
 
 const config: Config = {
 	content: [
-		"./pages/**/*.{js,ts,jsx,tsx,mdx}",
-		"./components/**/*.{js,ts,jsx,tsx,mdx}",
 		"./app/**/*.{js,ts,jsx,tsx,mdx}",
+		"./components/**/*.{js,ts,jsx,tsx,mdx}",
+		"./content/**/*.{md,mdx}",
 	],
-	darkMode: "class",
-	theme: {
-		extend: {
-			colors: {
-				"blue-gray": "#000E38",
-			},
-			animation: {
-				"fade-in-up": "fadeInUp 0.8s ease-out",
-				"fade-in": "fadeIn 1s ease-out",
-				"spin-slow": "spin 3s linear infinite",
-			},
-			keyframes: {
-				fadeInUp: {
-					"0%": {
-						opacity: "0",
-						transform: "translateY(20px)",
-					},
-					"100%": {
-						opacity: "1",
-						transform: "translateY(0)",
-					},
-				},
-				fadeIn: {
-					"0%": { opacity: "0" },
-					"100%": { opacity: "1" },
-				},
-			},
-		},
-	},
-	plugins: [],
 };
+
 export default config;

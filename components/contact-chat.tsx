@@ -13,7 +13,7 @@ interface Message {
 }
 
 export default function ContactChat() {
-	const { locale } = useI18n();
+	const { t, locale } = useI18n();
 	const [messages, setMessages] = useState<Message[]>([]);
 	const [input, setInput] = useState("");
 	const [isLoading, setIsLoading] = useState(false);
@@ -33,13 +33,10 @@ export default function ContactChat() {
 	useEffect(() => {
 		const welcomeMessage: Message = {
 			role: "assistant",
-			content:
-				locale === "fr"
-					? "👋 Bonjour ! Je suis **Sophie**, consultante IA chez IgnitionAI.\n\nJe suis là pour discuter de vos projets d'intelligence artificielle et vous aider à trouver les meilleures solutions pour votre entreprise.\n\n💡 **Je peux vous conseiller sur** :\n- 🔮 **Systèmes RAG Entreprise** : Valorisez vos données propriétaires\n- 💬 **Agents Conversationnels** : Automatisez votre support client\n- 🧠 **Solutions LLM** : GPT-4, Claude, LLaMA sur mesure\n- 🤖 **Systèmes Multi-Agents** : Automatisation intelligente\n\nComment puis-je vous aider aujourd'hui ? 😊"
-					: "👋 Hello! I'm **Sophie**, AI consultant at IgnitionAI.\n\nI'm here to discuss your artificial intelligence projects and help you find the best solutions for your business.\n\n💡 **I can advise you on**:\n- 🔮 **Enterprise RAG Systems**: Leverage your proprietary data\n- 💬 **Conversational Agents**: Automate customer support\n- 🧠 **LLM Solutions**: Custom GPT-4, Claude, LLaMA\n- 🤖 **Multi-Agent Systems**: Intelligent automation\n\nHow can I help you today? 😊",
+			content: t.contactChat.welcome,
 		};
 		setMessages([welcomeMessage]);
-	}, [locale]);
+	}, [t.contactChat.welcome]);
 
 	const handleSubmit = async (e?: React.FormEvent, messageOverride?: string) => {
 		e?.preventDefault();
@@ -130,10 +127,7 @@ export default function ContactChat() {
 			console.error("Chat error:", error);
 			const errorMessage: Message = {
 				role: "assistant",
-				content:
-					locale === "fr"
-						? "Désolé, une erreur s'est produite. Veuillez réessayer ou nous contacter directement à contact@ignitionai.com"
-						: "Sorry, an error occurred. Please try again or contact us directly at contact@ignitionai.com",
+				content: t.contactChat.error,
 			};
 			setMessages((prev) => {
 				const newMessages = [...prev];
@@ -145,20 +139,7 @@ export default function ContactChat() {
 		}
 	};
 
-	const suggestedQuestions =
-		locale === "fr"
-			? [
-					"Quels sont vos services IA ?",
-					"Comment automatiser mon support client ?",
-					"Quel est le coût d'un système RAG ?",
-					"Comment intégrer un chatbot sur mon site ?",
-			  ]
-			: [
-					"What are your AI services?",
-					"How to automate customer support?",
-					"What's the cost of a RAG system?",
-					"How to integrate a chatbot on my website?",
-			  ];
+	const suggestedQuestions = t.contactChat.suggestedList;
 
 	return (
 		<div className="max-w-4xl mx-auto">
@@ -172,11 +153,7 @@ export default function ContactChat() {
 						</div>
 						<div>
 							<h3 className="text-xl font-bold">IgnitionAI Assistant</h3>
-							<p className="text-sm text-blue-100">
-								{locale === "fr"
-									? "Propulsé par GPT-4 • Réponses instantanées"
-									: "Powered by GPT-4 • Instant responses"}
-							</p>
+							<p className="text-sm text-blue-100">{t.contactChat.poweredBy}</p>
 						</div>
 					</div>
 				</div>
@@ -284,7 +261,7 @@ export default function ContactChat() {
 				{messages.length === 1 && (
 					<div className="px-6 py-3 bg-gray-50 dark:bg-gray-800 border-t dark:border-gray-700">
 						<p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">
-							{locale === "fr" ? "Questions suggérées:" : "Suggested questions:"}
+							{t.contactChat.suggestedQuestions}
 						</p>
 						<div className="flex flex-wrap gap-2">
 							{suggestedQuestions.map((question, idx) => (
@@ -308,11 +285,7 @@ export default function ContactChat() {
 							type="text"
 							value={input}
 							onChange={(e) => setInput(e.target.value)}
-							placeholder={
-								locale === "fr"
-									? "Posez votre question sur nos services IA..."
-									: "Ask about our AI services..."
-							}
+							placeholder={t.contactChat.placeholder}
 							className="flex-1 px-5 py-3 border-2 border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:text-white transition-all"
 							disabled={isLoading}
 						/>
@@ -330,10 +303,10 @@ export default function ContactChat() {
 			<div className="mt-6 flex items-center justify-center space-x-6 text-sm text-white/80">
 				<div className="flex items-center space-x-2">
 					<div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-					<span>{locale === "fr" ? "En ligne maintenant" : "Online now"}</span>
+					<span>{t.contactChat.online}</span>
 				</div>
 				<div>
-					{locale === "fr" ? "Agent IA " : "AI Agent "}
+					{t.contactChat.agentLabel}{" "}
 					<span className="font-semibold text-white">GPT-4.1 mini</span>
 				</div>
 			</div>

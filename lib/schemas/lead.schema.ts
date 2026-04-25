@@ -62,6 +62,12 @@ export const PartialLeadInfoSchema = z.object({
 	painPoints: z.array(z.string().max(500)).optional(),
 	currentSolutions: z.string().max(1000).optional(),
 	authority: LeadAuthoritySchema.optional(),
+	// Optional ingestion-side overrides — let upstream callers (eg. the
+	// contact form API) set the lead `source`, UI `locale` and initial
+	// `status` without going through the chat agent's BANT pipeline.
+	source: LeadSourceSchema.optional(),
+	locale: z.enum(["fr", "en"]).optional(),
+	status: LeadStatusSchema.optional(),
 });
 
 /**

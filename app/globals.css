@@ -1,18 +1,293 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-* {
-	margin: 0;
-	padding: 0;
-	box-sizing: border-box;
+/* ============================================================
+ * IgnitionAI Design System — canonical tokens
+ * Ported verbatim from `ignitionai-design-system/project/colors_and_type.css`.
+ * Source of truth: the design bundle README in the skill pack.
+ *
+ * Surfaces:
+ *   - AGENCY  (this site)   — navy #0a192f canvas, ignition-blue-500 accent.
+ *   - Framework (not here)  — slate-900 canvas, indigo-500 accent.
+ * ============================================================ */
+
+/* ---------- Fonts (shipped in public/fonts/, copied from design pack) ---------- */
+@font-face {
+	font-family: "Inter var";
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url("/fonts/Inter-VariableFont_wght.woff2") format("woff2-variations");
+}
+@font-face {
+	font-family: "JetBrains Mono";
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url("/fonts/JetBrainsMono-Regular.woff2") format("woff2");
+}
+@font-face {
+	font-family: "JetBrains Mono";
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url("/fonts/JetBrainsMono-Bold.woff2") format("woff2");
 }
 
-html {
-	scroll-behavior: smooth;
+@theme {
+	/* ---------- Ignition blue (primary agency accent) ---------- */
+	--color-ignite-blue-50: #eff6ff;
+	--color-ignite-blue-100: #dbeafe;
+	--color-ignite-blue-200: #bfdbfe; /* wordmark gradient cap */
+	--color-ignite-blue-300: #93c5fd;
+	--color-ignite-blue-400: #60a5fa;
+	--color-ignite-blue-500: #3b82f6; /* PRIMARY — CTA, icon, accent */
+	--color-ignite-blue-600: #2563eb;
+	--color-ignite-blue-700: #1d4ed8;
+
+	/* ---------- Ignition navy (hero / canvas) ---------- */
+	--color-ignite-navy-700: #1e293b;
+	--color-ignite-navy-800: #112240;
+	--color-ignite-navy-900: #0a192f; /* body bg, navbar */
+	--color-ignite-navy-950: #000e38; /* footer */
+
+	/* ---------- Slate (neutrals, framework too) ---------- */
+	--color-slate-50: #f8fafc;
+	--color-slate-100: #f1f5f9;
+	--color-slate-200: #e2e8f0;
+	--color-slate-300: #cbd5e1;
+	--color-slate-400: #94a3b8;
+	--color-slate-500: #64748b;
+	--color-slate-600: #475569;
+	--color-slate-700: #334155;
+	--color-slate-800: #1e293b;
+	--color-slate-900: #0f172a;
+
+	/* ---------- Indigo (secondary accent, gradient eyebrows, glows) ---------- */
+	--color-indigo-200: #c7d2fe;
+	--color-indigo-300: #a5b4fc;
+	--color-indigo-400: #818cf8;
+	--color-indigo-500: #6366f1;
+	--color-indigo-600: #4f46e5;
+	--color-indigo-700: #4338ca;
+
+	/* ---------- Service accent hues ---------- */
+	--color-svc-rag-from: #3b82f6; /* RAG blue→purple */
+	--color-svc-rag-to: #a855f7;
+	--color-svc-chat-from: #22c55e; /* chatbot green→blue */
+	--color-svc-chat-to: #3b82f6;
+	--color-svc-llm-from: #a855f7; /* LLM purple→pink */
+	--color-svc-llm-to: #ec4899;
+	--color-svc-agent-from: #f97316; /* agents orange→red */
+	--color-svc-agent-to: #ef4444;
+
+	/* ---------- Semantic ---------- */
+	--color-success: #22c55e;
+	--color-warning: #f59e0b;
+	--color-danger: #ef4444;
+
+	/* ---------- Aliases (backward-compat with JSX tokens) ----------
+	 * Semantic names used across components. Map into the canonical
+	 * design-system scale so we keep a single source of truth.
+	 */
+	--color-surface-0: #0a192f; /* body = ignite-navy-900 */
+	--color-surface-1: #0f172a; /* card bg = slate-900 */
+	--color-surface-2: #112240; /* elevated = ignite-navy-800 */
+	--color-surface-3: #1e293b; /* borders = slate-800 */
+
+	--color-text-primary: #f1f5f9; /* slate-100 */
+	--color-text-muted: #cbd5e1; /* slate-300 */
+	--color-text-subtle: #94a3b8; /* slate-400 */
+
+	/* Amber (used in silver headline gradient stops) */
+	--color-amber-400: #fbbf24;
+
+	/* Font family aliases for Tailwind's `font-sans` / `font-mono` / `font-display` */
+	--font-display: var(--font-sans);
+
+	/* ---------- Fonts ---------- */
+	--font-sans: "Inter var", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+	/* ---------- Letter-spacing (IgnitionAI signature) ---------- */
+	--tracking-tighter: -0.02em; /* display */
+	--tracking-tight: -0.017em; /* body */
+
+	/* ---------- Type scale (design system values) ---------- */
+	--text-xs: 0.75rem; /* 12 */
+	--text-sm: 0.875rem; /* 14 */
+	--text-base: 1rem; /* 16 */
+	--text-lg: 1.125rem; /* 18 */
+	--text-xl: 1.25rem; /* 20 */
+	--text-2xl: 1.5rem; /* 24 */
+	--text-3xl: 1.875rem; /* 30 */
+	--text-4xl: 2.25rem; /* 36 */
+	--text-5xl: 2.75rem; /* 44 */
+	--text-6xl: 3.5rem; /* 56 */
+	--text-7xl: 4.5rem; /* 72 */
+
+	/* ---------- Animations ---------- */
+	--animate-gradient: gradient 6s linear infinite;
+	--animate-shine: shine 5s ease-in-out 500ms infinite;
+	--animate-fade-in-up: fade-in-up 0.8s ease-out;
+	--animate-fade-in: fade-in 1s ease-out;
+	--animate-float: float 2s ease-in-out infinite;
+	--animate-infinite-scroll: infinite-scroll 40s linear infinite;
+
+	@keyframes gradient {
+		to {
+			background-position: 200% center;
+		}
+	}
+	@keyframes shine {
+		0% {
+			top: 0;
+			transform: scaleY(5);
+			opacity: 0;
+		}
+		10% {
+			opacity: 0.8;
+		}
+		20% {
+			top: 100%;
+			transform: scaleY(10);
+			opacity: 0;
+		}
+		100% {
+			top: 100%;
+			transform: scaleY(1);
+			opacity: 0;
+		}
+	}
+	@keyframes float {
+		0%, 100% { transform: translateY(0); }
+		50% { transform: translateY(-3%); }
+	}
+	@keyframes fade-in-up {
+		0% { opacity: 0; transform: translateY(20px); }
+		100% { opacity: 1; transform: translateY(0); }
+	}
+	@keyframes fade-in {
+		0% { opacity: 0; }
+		100% { opacity: 1; }
+	}
+	@keyframes infinite-scroll {
+		from { transform: translateX(0); }
+		to { transform: translateX(-100%); }
+	}
 }
 
-body {
-	-webkit-font-smoothing: antialiased;
-	-moz-osx-font-smoothing: grayscale;
+/* ============================================================
+ * Reusable brand gradients (can't live in @theme, used in JSX)
+ * ============================================================ */
+:root {
+	--grad-wordmark: linear-gradient(90deg, #bfdbfe, #3b82f6);
+	--grad-headline: linear-gradient(
+		90deg,
+		rgb(226 232 240 / 0.6),
+		rgb(226 232 240),
+		rgb(226 232 240 / 0.6)
+	);
+	--grad-eyebrow: linear-gradient(90deg, #6366f1, #c7d2fe);
+	--grad-hero-navy: linear-gradient(135deg, #0a192f, #112240, #1e293b);
+	--grad-cta-blue: linear-gradient(90deg, #3b82f6, #2563eb);
+	--grad-contact-banner: linear-gradient(135deg, #2563eb, #9333ea, #4f46e5);
+
+	/* Shadows — the agency signature is a blue glow under the primary CTA */
+	--shadow-blue-glow: 0 8px 24px -8px rgb(59 130 246 / 0.6);
+	--shadow-blue-glow-lg: 0 12px 32px -8px rgb(59 130 246 / 0.7);
+}
+
+/* ============================================================
+ * Base reset + body
+ * ============================================================ */
+@layer base {
+	*,
+	::after,
+	::before,
+	::backdrop,
+	::file-selector-button {
+		border-color: var(--color-slate-800);
+	}
+
+	html {
+		scroll-behavior: smooth;
+	}
+
+	body {
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		background: var(--color-ignite-navy-900);
+		color: var(--color-slate-100);
+		font-family: var(--font-sans);
+		font-feature-settings: "cv11", "ss01";
+		letter-spacing: var(--tracking-tight);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
+		}
+	}
+}
+
+/* ============================================================
+ * Signature utility classes (reused across sections)
+ * ============================================================ */
+@layer components {
+	/* Silver gradient headline — the display h1/h2 look */
+	.gradient-headline {
+		background: var(--grad-headline);
+		background-size: 200% auto;
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+
+	/* Blue gradient wordmark — whenever "IgnitionAI" appears as display */
+	.gradient-wordmark {
+		background: var(--grad-wordmark);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		font-weight: 700;
+	}
+
+	/* Eyebrow — indigo gradient small text */
+	.eyebrow {
+		background: var(--grad-eyebrow);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		font-weight: 500;
+		font-size: var(--text-sm);
+		display: inline-flex;
+	}
+
+	/* Primary CTA — blue gradient with blue glow + hover scale */
+	.btn-primary {
+		background: var(--grad-cta-blue);
+		color: #fff;
+		box-shadow: var(--shadow-blue-glow);
+		transition:
+			transform 200ms ease,
+			box-shadow 200ms ease,
+			background 200ms ease;
+	}
+	.btn-primary:hover {
+		transform: scale(1.05);
+		box-shadow: var(--shadow-blue-glow-lg);
+		background: linear-gradient(90deg, #2563eb, #1d4ed8);
+	}
+
+	/* Inline code */
+	.code-inline {
+		font-family: var(--font-mono);
+		color: var(--color-indigo-400);
+		font-size: 0.95em;
+	}
 }
